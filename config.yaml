@@ -1,0 +1,6 @@
+agent_id: "AGENT_001"
+cloud_url: "https://cloudiam.onrender.com/analyze"
+send_interval: 10
+alert_threshold: 0.7
+interface: "Realtek RTL8852BE-VS WiFi 6 802.11ax PCIe Adapter"
+#interface: "\\Device\\NPF_{3B1AAF54-176E-4057-80EB-E645695A1F6B}"
