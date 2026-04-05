@@ -1,32 +1,23 @@
-import time
-from collector.aggregator import collect_traffic
-from communication.cloud_client import send_to_cloud
-from alerts.alert_handler import handle_alert
-import yaml
+"""
+client.py — Mock client: receives login from stub, forwards to cloud, returns verdict.
+Run: python client.py
+"""
 
+import requests
+from flask import Flask, request, jsonify
 
-def main():
-    print("[Agent] Client Monitoring Agent Started")
+app = Flask(__name__)
+CLOUD = "http://localhost:5000/verify"
 
-    with open("config.yaml") as f:
-        config = yaml.safe_load(f)
-
-    interval = config["send_interval"]
-
-    while True:
-        print("\n[Agent] Collecting traffic data...")
-        traffic_summary = collect_traffic()
-
-        print("[Agent] Sending data to cloud...")
-        response = send_to_cloud(traffic_summary)
-
-        if response.get("anomaly_detected"):
-            handle_alert(response)
-        else:
-            print("[Agent] No anomaly detected")
-
-        time.sleep(interval)
-
+@app.route("/login", methods=["POST"])
+def login():
+    payload = request.get_json()
+    print(f"[client] Received from stub: {payload}")
+    r = requests.post(CLOUD, json=payload, timeout=5)
+    verdict = r.json()
+    print(f"[client] Cloud verdict: {verdict}")
+    return jsonify(verdict)
 
 if __name__ == "__main__":
-    main()
+    print("Mock client running on http://localhost:5001")
+    app.run(port=5001)
